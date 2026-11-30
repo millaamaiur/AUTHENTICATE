@@ -1,9 +1,7 @@
 package es.deusto.sd.authenticate.service;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -12,6 +10,11 @@ import es.deusto.sd.authenticate.access.AccesoDatosCentral;
 import es.deusto.sd.authenticate.dto.UsuarioDTO;
 import es.deusto.sd.authenticate.entity.Usuario;
 
+/**
+ * Acceso a los usuarios para la aplicación de escritorio. Las reglas de la gestión de
+ * usuarios (alta, baja, modificación, eliminado) viven en la aplicación de escritorio:
+ * aquí solo se guardan, consultan y eliminan los datos en el almacenamiento.
+ */
 @Service
 public class UsuariosService {
 
@@ -21,133 +24,50 @@ public class UsuariosService {
         this.accesoDatos = accesoDatos;
     }
 
-    public boolean altaUsuario(UsuarioDTO usuario) {
+    /** Guarda el usuario tal y como llega: lo crea si no existe y lo actualiza si existe. */
+    public void guardarUsuario(UsuarioDTO dto) {
+        accesoDatos.guardarUsuario(new Usuario(
+                dto.getNombre(),
+                dto.getApellidos(),
+                dto.getDni(),
+                dto.getIdTrabajador(),
+                dto.getVectorBiometrico(),
+                dto.getFecAlta(),
+                dto.getFecBaja(),
+                Boolean.TRUE.equals(dto.getEstado())));
+    }
 
-        Optional<Usuario> usuarioExistente = accesoDatos.obtenerUsuario(usuario.getIdTrabajador());
+    public UsuarioDTO consultarUsuario(String idTrabajador) {
+        Optional<Usuario> usuario = accesoDatos.obtenerUsuario(idTrabajador);
+        return usuario.map(this::aDTO).orElse(null);
+    }
 
-        if (usuarioExistente.isPresent()) {
+    public List<UsuarioDTO> consultarUsuarios() {
+        List<UsuarioDTO> resultado = new ArrayList<>();
+        for (Usuario usuario : accesoDatos.obtenerUsuarios().orElse(new java.util.LinkedHashMap<>()).values()) {
+            resultado.add(aDTO(usuario));
+        }
+        return resultado;
+    }
+
+    /** Elimina el usuario y todos sus fichajes (lo hace el almacenamiento). */
+    public boolean eliminarUsuario(String idTrabajador) {
+        if (accesoDatos.obtenerUsuario(idTrabajador).isEmpty()) {
             return false;
         }
+        accesoDatos.eliminarUsuario(idTrabajador);
+        return true;
+    }
 
-        LocalDateTime fechaAlta = LocalDateTime.now();
-
-        Usuario nuevoUsuario = new Usuario(
+    private UsuarioDTO aDTO(Usuario usuario) {
+        return new UsuarioDTO(
                 usuario.getNombre(),
                 usuario.getApellidos(),
                 usuario.getDni(),
                 usuario.getIdTrabajador(),
                 usuario.getVectorBiometrico(),
-                fechaAlta,
-                null,
-                true);
-
-        accesoDatos.guardarUsuario(nuevoUsuario);
-
-        return true;
-    }
-
-    public boolean bajaUsuario(String idTrabajador) {
-
-        Optional<Usuario> usuarioExis = accesoDatos.obtenerUsuario(idTrabajador);
-
-        if (usuarioExis.isPresent()) {
-            Usuario usuario = usuarioExis.get();
-
-            if (usuario.isEstado()) {
-                usuario.setEstado(false);
-                usuario.setFecBaja(LocalDateTime.now());
-                accesoDatos.guardarUsuario(usuario);
-            }
-
-            return true;
-        }
-
-        return false;
-    }
-
-    public boolean modificarUsuario(
-            String idTrabajador,
-            UsuarioDTO datos) {
-
-        Optional<Usuario> usuarioExis = accesoDatos.obtenerUsuario(idTrabajador);
-
-        if (usuarioExis.isPresent()) {
-
-            Usuario u = usuarioExis.get();
-
-            u.setNombre(datos.getNombre());
-            u.setApellidos(datos.getApellidos());
-            u.setDni(datos.getDni());
-            u.setVectorBiometrico(datos.getVectorBiometrico());
-
-            accesoDatos.guardarUsuario(u);
-
-            return true;
-        }
-
-        return false;
-    }
-
-    public UsuarioDTO consultarUsuario(String idTrabajador) {
-
-        Optional<Usuario> usuarioExis = accesoDatos.obtenerUsuario(idTrabajador);
-
-        if (usuarioExis.isPresent()) {
-
-            Usuario usuario = usuarioExis.get();
-
-            UsuarioDTO result = new UsuarioDTO(
-                    usuario.getNombre(),
-                    usuario.getApellidos(),
-                    usuario.getDni(),
-                    usuario.getIdTrabajador(),
-                    usuario.getVectorBiometrico(),
-                    usuario.isEstado(),
-                    usuario.getFecAlta(),
-                    usuario.getFecBaja());
-
-            return result;
-        }
-
-        return null;
-    }
-
-    public List<UsuarioDTO> consultarUsuarios() {
-
-        Optional<Map<String, Usuario>> usuarios = accesoDatos.obtenerUsuarios();
-
-        if (usuarios.isPresent()) {
-
-            List<UsuarioDTO> resultado = new ArrayList<>();
-
-            for (Usuario usuario : usuarios.get().values()) {
-
-                UsuarioDTO dto = new UsuarioDTO(
-                        usuario.getNombre(),
-                        usuario.getApellidos(),
-                        usuario.getDni(),
-                        usuario.getIdTrabajador(),
-                        usuario.getVectorBiometrico(),
-                        usuario.isEstado(),
-                        usuario.getFecAlta(),
-                        usuario.getFecBaja());
-
-                resultado.add(dto);
-            }
-
-            return resultado;
-        }
-
-        return new ArrayList<>();
-    }
-
-    public boolean eliminarUsuario(String idTrabajador) {
-        Optional<Usuario> usuarioExis = accesoDatos.obtenerUsuario(idTrabajador);
-
-        if (usuarioExis.isPresent()) {
-            accesoDatos.eliminarUsuario(idTrabajador);
-            return true;
-        }
-        return false;
+                usuario.isEstado(),
+                usuario.getFecAlta(),
+                usuario.getFecBaja());
     }
 }

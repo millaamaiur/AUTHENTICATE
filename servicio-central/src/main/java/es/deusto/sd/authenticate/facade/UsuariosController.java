@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,7 +21,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/usuarios")
-@Tag(name = "Usuarios", description = "Gestión de usuarios: alta, baja, modificación y consulta")
+@Tag(name = "Usuarios", description = "Datos de los usuarios: guardar, consultar y eliminar (la gestión la hace la aplicación de escritorio)")
 public class UsuariosController {
 
     private final UsuariosService usuariosService;
@@ -32,55 +31,16 @@ public class UsuariosController {
     }
 
     @PostMapping
-    @Operation(summary = "Dar de alta un usuario", description = "Registra un nuevo usuario con los datos proporcionados.", responses = {
-            @ApiResponse(responseCode = "201", description = "Usuario creado correctamente"),
-            @ApiResponse(responseCode = "409", description = "Ya existe un usuario con ese idTrabajador")
-    })
-    public ResponseEntity<Void> altaUsuario(
+    @Operation(summary = "Guardar un usuario", description = "Guarda el usuario tal y como llega: lo crea si no existe y lo actualiza si ya existe. "
+            + "Las reglas del alta, la baja y la modificación las aplica la aplicación de escritorio.", responses = {
+                    @ApiResponse(responseCode = "200", description = "Usuario guardado correctamente")
+            })
+    public ResponseEntity<Void> guardarUsuario(
             @RequestBody UsuarioDTO usuario) {
 
-        boolean resultado = usuariosService.altaUsuario(usuario);
+        usuariosService.guardarUsuario(usuario);
 
-        if (resultado) {
-            return new ResponseEntity<>(HttpStatus.CREATED);
-        }
-
-        return new ResponseEntity<>(HttpStatus.CONFLICT);
-    }
-
-    @PutMapping("/{idTrabajador}/baja")
-    @Operation(summary = "Dar de baja un usuario", description = "Da de baja al usuario identificado por idTrabajador.", responses = {
-            @ApiResponse(responseCode = "204", description = "Usuario dado de baja correctamente"),
-            @ApiResponse(responseCode = "404", description = "No existe ningún usuario con ese idTrabajador")
-    })
-    public ResponseEntity<Void> bajaUsuario(
-            @Parameter(description = "Identificador del trabajador", example = "TRA001") @PathVariable("idTrabajador") String idTrabajador) {
-
-        boolean resultado = usuariosService.bajaUsuario(idTrabajador);
-
-        if (resultado) {
-            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-        }
-
-        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-    }
-
-    @PutMapping("/{idTrabajador}")
-    @Operation(summary = "Modificar un usuario", description = "Actualiza los datos del usuario identificado por idTrabajador.", responses = {
-            @ApiResponse(responseCode = "204", description = "Usuario modificado correctamente"),
-            @ApiResponse(responseCode = "404", description = "No existe ningún usuario con ese idTrabajador")
-    })
-    public ResponseEntity<Void> modificarUsuario(
-            @Parameter(description = "Identificador del trabajador", example = "TRA001") @PathVariable("idTrabajador") String idTrabajador,
-            @RequestBody UsuarioDTO datos) {
-
-        boolean resultado = usuariosService.modificarUsuario(idTrabajador, datos);
-
-        if (resultado) {
-            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-        }
-
-        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        return new ResponseEntity<>(HttpStatus.OK);
     }
 
     @GetMapping("/{idTrabajador}")

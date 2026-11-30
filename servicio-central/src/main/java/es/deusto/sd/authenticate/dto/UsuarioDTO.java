@@ -22,13 +22,13 @@ public class UsuarioDTO {
     @Schema(description = "Vector biométrico de referencia del trabajador, generado a partir de su alta en el sistema", example = "0.12,-0.45,0.78")
     private String vectorBiometrico;
 
-    @Schema(description = "Estado del trabajador: true si está de alta, false si está de baja. Solo lectura: lo asigna el sistema", example = "true", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "Estado del trabajador: true si está de alta, false si está de baja. Lo asigna la aplicación de escritorio", example = "true")
     private Boolean estado;
 
-    @Schema(description = "Fecha y hora del alta. Solo lectura: la asigna el sistema", example = "2026-11-26T11:00:00", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "Fecha y hora del alta. La asigna la aplicación de escritorio", example = "2026-11-26T11:00:00")
     private LocalDateTime fecAlta;
 
-    @Schema(description = "Fecha y hora de la baja (null si el trabajador está de alta). Solo lectura: la asigna el sistema", example = "2026-11-27T09:30:00", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "Fecha y hora de la baja (null si el trabajador está de alta). La asigna la aplicación de escritorio", example = "2026-11-27T09:30:00")
     private LocalDateTime fecBaja;
 
     public UsuarioDTO() {

@@ -1,4 +1,4 @@
-package es.deusto.sd.authenticate.service;
+package es.deusto.sd.escritorio.service;
 
 import java.time.Duration;
 import java.time.LocalDate;
@@ -9,17 +9,17 @@ import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
-import es.deusto.sd.authenticate.access.AccesoDatosCentral;
-import es.deusto.sd.authenticate.dto.InformeDTO;
-import es.deusto.sd.authenticate.entity.Fichaje;
-import es.deusto.sd.authenticate.entity.Usuario;
+import es.deusto.sd.escritorio.access.AccesoCentral;
+import es.deusto.sd.escritorio.dto.InformeDTO;
+import es.deusto.sd.escritorio.dto.FichajeDTO;
+import es.deusto.sd.escritorio.entity.Usuario;
 
 @Service
 public class InformesService {
 
-    private final AccesoDatosCentral accesoDatos;
+    private final AccesoCentral accesoDatos;
 
-    public InformesService(AccesoDatosCentral accesoDatos) {
+    public InformesService(AccesoCentral accesoDatos) {
         this.accesoDatos = accesoDatos;
     }
 
@@ -57,14 +57,14 @@ public class InformesService {
             }
         }
 
-        List<Fichaje> fichajes =
+        List<FichajeDTO> fichajes =
                 accesoDatos.obtenerFichajesEntre(inicio, fin);
 
-        Map<String, Map<LocalDate, List<Fichaje>>> fichajesPorDia =
+        Map<String, Map<LocalDate, List<FichajeDTO>>> fichajesPorDia =
                 new HashMap<>();
 
         // Agrupar los fichajes de usuarios activos por trabajador y día.
-        for (Fichaje fichaje : fichajes) {
+        for (FichajeDTO fichaje : fichajes) {
             String idTrabajador = fichaje.getIdTrabajador();
 
             if (!fichajesCorrectos.containsKey(idTrabajador)) {
@@ -80,12 +80,12 @@ public class InformesService {
         }
 
         // Contar días con exactamente dos eventos y al menos ocho horas.
-        for (Map.Entry<String, Map<LocalDate, List<Fichaje>>> trabajador
+        for (Map.Entry<String, Map<LocalDate, List<FichajeDTO>>> trabajador
                 : fichajesPorDia.entrySet()) {
 
             int diasCorrectos = 0;
 
-            for (List<Fichaje> fichajesDelDia : trabajador.getValue().values()) {
+            for (List<FichajeDTO> fichajesDelDia : trabajador.getValue().values()) {
 
                 if (fichajesDelDia.size() != 2) {
                     continue;
@@ -95,8 +95,8 @@ public class InformesService {
                         (primero, segundo) -> primero.getTimestamp()
                                 .compareTo(segundo.getTimestamp()));
 
-                Fichaje entrada = fichajesDelDia.get(0);
-                Fichaje salida = fichajesDelDia.get(1);
+                FichajeDTO entrada = fichajesDelDia.get(0);
+                FichajeDTO salida = fichajesDelDia.get(1);
 
                 Duration duracion = Duration.between(
                         entrada.getTimestamp(),

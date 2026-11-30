@@ -1,4 +1,4 @@
-package es.deusto.sd.authenticate.dto;
+package es.deusto.sd.escritorio.dto;
 
 import java.util.List;
 import java.util.Map;

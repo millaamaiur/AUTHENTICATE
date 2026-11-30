@@ -1,4 +1,4 @@
-package es.deusto.sd.authenticate.facade;
+package es.deusto.sd.escritorio.facade;
 
 import java.time.LocalDate;
 
@@ -9,8 +9,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.deusto.sd.authenticate.dto.InformeDTO;
-import es.deusto.sd.authenticate.service.InformesService;
+import es.deusto.sd.escritorio.dto.InformeDTO;
+import es.deusto.sd.escritorio.service.InformesService;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
