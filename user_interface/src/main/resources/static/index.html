@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Authenticate · Workforce</title>
+	<link rel="stylesheet" href="/styles.css">
+	<script src="/app.js" defer></script>
+</head>
+<body>
+	<header class="topbar">
+		<a class="brand" href="/" aria-label="Authenticate Workforce home">
+			<span class="brand-mark">A</span>
+			<span>Authenticate<span class="brand-light"> workforce</span></span>
+		</a>
+		<span class="topbar-label">PEOPLE OPERATIONS</span>
+	</header>
+
+	<main class="page-shell">
+		<section class="page-heading">
+			<div>
+				<p class="eyebrow">WORKFORCE ADMINISTRATION</p>
+				<h1>People, in one place.</h1>
+				<p class="intro">Manage employee profiles and review attendance activity.</p>
+			</div>
+			<div class="date-chip"><span class="status-dot"></span> Attendance system</div>
+		</section>
+
+		<nav class="tabs" aria-label="Workforce sections">
+			<button class="tab active" type="button" data-panel="users-panel" aria-selected="true">User management</button>
+			<button class="tab" type="button" data-panel="report-panel" aria-selected="false">Attendance report</button>
+		</nav>
+
+		<section id="users-panel" class="panel">
+			<div class="section-heading">
+				<div>
+					<p class="eyebrow">DIRECTORY</p>
+					<h2>Employee accounts</h2>
+					<p class="subheading">Create and maintain employee access and profile details.</p>
+				</div>
+				<button id="refresh-users" class="button button-secondary" type="button">Refresh list</button>
+			</div>
+
+			<div class="management-grid">
+				<form id="employee-form" class="card form-card">
+					<div class="card-heading">
+						<div>
+							<p class="eyebrow">PROFILE</p>
+							<h3 id="form-title">Add an employee</h3>
+						</div>
+						<span class="step-number">01</span>
+					</div>
+					<input id="employee-id" type="hidden">
+					<div class="field-row">
+						<label>First name<input id="name" name="name" autocomplete="given-name" required></label>
+						<label>Surname<input id="surname" name="surname" autocomplete="family-name" required></label>
+					</div>
+					<label>National ID<input id="national-id" name="nationalId" required></label>
+					<label>Authenticate ID<input id="authenticate-id" name="authenticateId" required></label>
+					<label>Biometric vector
+						<textarea id="biometric-vector" name="biometricVector" rows="3" placeholder="0.12, -0.34, 0.56" required></textarea>
+						<span class="field-hint">Enter numeric values separated by commas. This data is not shown in the directory.</span>
+					</label>
+					<div class="form-actions">
+						<button id="save-employee" class="button button-primary" type="submit">Create employee</button>
+						<button id="cancel-edit" class="button button-quiet hidden" type="button">Cancel edit</button>
+					</div>
+				</form>
+
+				<div class="card directory-card">
+					<div class="card-heading directory-heading">
+						<div>
+							<p class="eyebrow">EMPLOYEES</p>
+							<h3>People directory</h3>
+						</div>
+						<span id="employee-count" class="count-pill">0 people</span>
+					</div>
+					<div id="users-message" class="notice hidden" role="status"></div>
+					<div class="table-wrap">
+						<table>
+							<thead><tr><th>Employee</th><th>IDs</th><th>Status</th><th class="actions-heading">Actions</th></tr></thead>
+							<tbody id="employee-list"></tbody>
+						</table>
+						<div id="empty-users" class="empty-state">
+							<span class="empty-icon">◎</span>
+							<strong>No employees yet</strong>
+							<span>Create a profile to get started.</span>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="report-panel" class="panel hidden">
+			<div class="section-heading">
+				<div>
+					<p class="eyebrow">TIME &amp; ATTENDANCE</p>
+					<h2>Attendance overview</h2>
+					<p class="subheading">Review employee status and clock-in/out activity for a selected period.</p>
+				</div>
+			</div>
+			<form id="report-form" class="card report-filter">
+				<div class="report-filter-copy">
+					<span class="filter-icon">↗</span>
+					<div><strong>Choose a reporting period</strong><span>Dates are inclusive.</span></div>
+				</div>
+				<label>From<input id="start-date" type="date" required></label>
+				<span class="date-separator">to</span>
+				<label>To<input id="end-date" type="date" required></label>
+				<button class="button button-primary" type="submit">Generate report <span aria-hidden="true">→</span></button>
+			</form>
+			<div id="report-message" class="notice hidden" role="status"></div>
+			<div id="report-results" class="report-results hidden">
+				<div class="report-period"><span class="status-dot"></span><span id="report-period-label"></span></div>
+				<div class="report-grid">
+					<article class="card report-card">
+						<div class="report-card-top"><span class="report-icon green">✓</span><span id="active-count" class="count-pill">0</span></div>
+						<p class="eyebrow">CURRENTLY ACTIVE</p><h3>Registered employees</h3>
+						<div id="active-employees" class="report-list"></div>
+					</article>
+					<article class="card report-card">
+						<div class="report-card-top"><span class="report-icon amber">Ⅱ</span><span id="deactivated-count" class="count-pill">0</span></div>
+						<p class="eyebrow">ACCESS DISABLED</p><h3>Deactivated employees</h3>
+						<div id="deactivated-employees" class="report-list"></div>
+					</article>
+					<article class="card report-card">
+						<div class="report-card-top"><span class="report-icon blue">↔</span><span id="correct-count" class="count-pill">0</span></div>
+						<p class="eyebrow">COMPLETE RECORDS</p><h3>Correct clock entries</h3>
+						<div id="correct-employees" class="report-list"></div>
+					</article>
+				</div>
+				<article class="card history-card">
+					<div class="card-heading">
+						<div><p class="eyebrow">ACTIVITY LOG</p><h3>Clock-in / clock-out history</h3></div>
+					</div>
+					<div id="history-list" class="history-list"></div>
+					<div id="empty-history" class="empty-inline hidden">No clock history found for this period.</div>
+				</article>
+			</div>
+		</section>
+		<footer>Authenticate Workforce <span>·</span> Employee data is managed by the connected attendance service.</footer>
+	</main>
+</body>
+</html>
