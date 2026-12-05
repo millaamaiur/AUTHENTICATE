@@ -21,7 +21,7 @@ public class AuthenticateApiClient implements IAuthenticateApiClient {
 	@Override
 	public List<Employee> getEmployees() {
 		return restClient.get()
-				.uri("/users")
+				.uri("/usuarios")
 				.retrieve()
 				.body(new ParameterizedTypeReference<>() {
 				});
@@ -30,7 +30,7 @@ public class AuthenticateApiClient implements IAuthenticateApiClient {
 	@Override
 	public Employee createEmployee(Employee employee) {
 		return restClient.post()
-				.uri("/users")
+				.uri("/usuarios")
 				.body(employee)
 				.retrieve()
 				.body(Employee.class);
@@ -39,7 +39,7 @@ public class AuthenticateApiClient implements IAuthenticateApiClient {
 	@Override
 	public Employee updateEmployee(String id, Employee employee) {
 		return restClient.put()
-				.uri("/users/{id}", id)
+				.uri("/usuarios/{id}", id)
 				.body(employee)
 				.retrieve()
 				.body(Employee.class);
@@ -48,15 +48,15 @@ public class AuthenticateApiClient implements IAuthenticateApiClient {
 	@Override
 	public Employee activateEmployee(String id) {
 		return restClient.post()
-				.uri("/users/{id}/activate", id)
+				.uri("/usuarios/{id}/alta", id)
 				.retrieve()
 				.body(Employee.class);
 	}
 
 	@Override
 	public Employee deactivateEmployee(String id) {
-		return restClient.post()
-				.uri("/users/{id}/deactivate", id)
+		return restClient.put()
+				.uri("/usuarios/{id}/baja", id)
 				.retrieve()
 				.body(Employee.class);
 	}
@@ -64,7 +64,7 @@ public class AuthenticateApiClient implements IAuthenticateApiClient {
 	@Override
 	public void deleteEmployee(String id) {
 		restClient.delete()
-				.uri("/users/{id}", id)
+				.uri("/usuarios/{id}", id)
 				.retrieve()
 				.toBodilessEntity();
 	}
@@ -73,9 +73,9 @@ public class AuthenticateApiClient implements IAuthenticateApiClient {
 	public AttendanceReport getAttendanceReport(LocalDate startDate, LocalDate endDate) {
 		return restClient.get()
 				.uri(uriBuilder -> uriBuilder
-						.path("/reports/attendance")
-						.queryParam("startDate", startDate)
-						.queryParam("endDate", endDate)
+						.path("/informes")
+						.queryParam("inicio", startDate)
+						.queryParam("fin", endDate)
 						.build())
 				.retrieve()
 				.body(AttendanceReport.class);

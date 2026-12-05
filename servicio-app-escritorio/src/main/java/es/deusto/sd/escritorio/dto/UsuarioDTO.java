@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-@Schema(description = "Data Transfer Object que representa a un trabajador del Ayuntamiento dado de alta en el sistema de fichaje")
+@Schema(description = "Data Transfer Object que representa a un trabajador dado de alta en el sistema de fichaje")
 public class UsuarioDTO {
 
     @Schema(description = "Nombre del trabajador", example = "Amaiur")
