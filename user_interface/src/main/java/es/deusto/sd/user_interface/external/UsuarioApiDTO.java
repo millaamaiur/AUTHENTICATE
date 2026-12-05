@@ -1,5 +1,10 @@
 package es.deusto.sd.user_interface.external;
+
 import java.time.LocalDateTime;
+import java.util.stream.Collectors;
+import java.util.stream.Collectors;
+
+import es.deusto.sd.user_interface.entity.Employee;
 
 public class UsuarioApiDTO {
     private String nombre;
@@ -90,5 +95,18 @@ public class UsuarioApiDTO {
         this.fecBaja = fecBaja;
     }
 
-    
+    private UsuarioApiDTO toApiDto(Employee employee) {
+        String vectorTexto = employee.biometricVector() == null ? null
+                : employee.biometricVector().stream()
+                        .map(String::valueOf)
+                        .collect(Collectors.joining(","));
+
+        return new UsuarioApiDTO(
+                employee.name(),
+                employee.surname(),
+                employee.nationalId(),
+                employee.authenticateId(),
+                vectorTexto,
+                null, null, null);
+    }
 }
