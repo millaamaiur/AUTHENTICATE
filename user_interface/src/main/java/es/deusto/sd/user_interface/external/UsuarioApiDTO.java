@@ -1,30 +1,14 @@
-package main.java.es.deusto.sd.user_interface.external;
+package es.deusto.sd.user_interface.external;
 import java.time.LocalDateTime;
 
-@Schema(description = "Data Transfer Object que representa a un trabajador dado de alta en el sistema de fichaje")
 public class UsuarioApiDTO {
-    @Schema(description = "Nombre del trabajador", example = "Amaiur")
     private String nombre;
-
-    @Schema(description = "Apellidos del trabajador", example = "Milla Etxeberria")
     private String apellidos;
-
-    @Schema(description = "DNI del trabajador", example = "12345678A")
     private String dni;
-
-    @Schema(description = "Identificador del trabajador", example = "TRA546")
     private String idTrabajador;
-
-    @Schema(description = "Vector biométrico de referencia del trabajador, generado a partir de su alta en el sistema", example = "0.12,-0.45,0.78")
     private String vectorBiometrico;
-
-    @Schema(description = "Estado del trabajador: true si está de alta, false si está de baja. Solo lectura: lo asigna el sistema", example = "true", accessMode = Schema.AccessMode.READ_ONLY)
     private Boolean estado;
-
-    @Schema(description = "Fecha y hora del alta. Solo lectura: la asigna el sistema", example = "2026-11-26T11:00:00", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime fecAlta;
-
-    @Schema(description = "Fecha y hora de la baja (null si el trabajador está de alta). Solo lectura: la asigna el sistema", example = "2026-11-27T09:30:00", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime fecBaja;
 
     public UsuarioApiDTO(String nombre, String apellidos, String dni, String idTrabajador, String vectorBiometrico,
