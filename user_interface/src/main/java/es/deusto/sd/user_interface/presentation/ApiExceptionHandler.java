@@ -19,7 +19,13 @@ public class ApiExceptionHandler {
 	@ExceptionHandler(RestClientResponseException.class)
 	public ResponseEntity<ApiError> handleUpstreamResponse(RestClientResponseException exception) {
 		HttpStatusCode status = exception.getStatusCode();
-		return ResponseEntity.status(status).body(new ApiError("External service returned " + status.value() + "."));
+		String message = switch (status.value()) {
+			case 400 -> "The biometric vector is not valid.";
+			case 404 -> "The employee does not exist.";
+			case 409 -> "An employee with that Authenticate ID already exists.";
+			default -> "The external service returned an error (" + status.value() + ").";
+		};
+		return ResponseEntity.status(status).body(new ApiError(message));
 	}
 
 	@ExceptionHandler(ResourceAccessException.class)
