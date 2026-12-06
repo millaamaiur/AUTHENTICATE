@@ -28,6 +28,11 @@ public class ApiExceptionHandler {
 		return ResponseEntity.status(status).body(new ApiError(message));
 	}
 
+	@ExceptionHandler(UnsupportedOperationException.class)
+	public ResponseEntity<ApiError> handleUnsupported(UnsupportedOperationException exception) {
+		return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).body(new ApiError(exception.getMessage()));
+	}
+
 	@ExceptionHandler(ResourceAccessException.class)
 	public ResponseEntity<ApiError> handleUpstreamConnection(ResourceAccessException exception) {
 		return ResponseEntity.status(HttpStatus.BAD_GATEWAY)

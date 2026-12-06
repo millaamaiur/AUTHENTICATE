@@ -1,10 +1,16 @@
 package es.deusto.sd.user_interface.external;
 
+import es.deusto.sd.user_interface.entity.AttendanceEntry;
+import es.deusto.sd.user_interface.entity.AttendanceHistory;
 import es.deusto.sd.user_interface.entity.AttendanceReport;
+import es.deusto.sd.user_interface.entity.AttendanceSummary;
 import es.deusto.sd.user_interface.entity.Employee;
 import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -61,10 +67,8 @@ public class AuthenticateApiClient implements IAuthenticateApiClient {
 
 	@Override
 	public Employee activateEmployee(String id) {
-		return restClient.post()
-				.uri("/usuarios/{id}/alta", id)
-				.retrieve()
-				.body(Employee.class);
+		// La API no ofrece reactivar un usuario dado de baja (pendiente de confirmar con el profesor).
+		throw new UnsupportedOperationException("Reactivating an employee is not supported by the Authenticate API.");
 	}
 
 	@Override
@@ -87,14 +91,16 @@ public class AuthenticateApiClient implements IAuthenticateApiClient {
 
 	@Override
 	public AttendanceReport getAttendanceReport(LocalDate startDate, LocalDate endDate) {
-		return restClient.get()
+		InformeApiDTO informe = restClient.get()
 				.uri(uriBuilder -> uriBuilder
 						.path("/informes")
 						.queryParam("inicio", startDate)
 						.queryParam("fin", endDate)
 						.build())
 				.retrieve()
-				.body(AttendanceReport.class);
+				.body(InformeApiDTO.class);
+		// El informe solo trae identificadores: los nombres se obtienen de /usuarios.
+		return toAttendanceReport(informe, getEmployees(), startDate, endDate);
 	}
 
 	private UsuarioApiDTO toApiDto(Employee employee) {
@@ -128,5 +134,76 @@ public class AuthenticateApiClient implements IAuthenticateApiClient {
 				dto.getIdTrabajador(), // authenticateId
 				vector,
 				Boolean.TRUE.equals(dto.getEstado())); // active
+	}
+
+	static AttendanceReport toAttendanceReport(InformeApiDTO informe, List<Employee> employees,
+			LocalDate startDate, LocalDate endDate) {
+		Map<String, Employee> byId = new HashMap<>();
+		for (Employee employee : employees) {
+			byId.put(employee.authenticateId(), employee);
+		}
+
+		Map<String, Integer> correctos = informe.getFichajesCorrectosPorTrabajador() == null
+				? Map.of()
+				: informe.getFichajesCorrectosPorTrabajador();
+		Map<String, List<FichajeApiDTO>> historial = informe.getFichajesPorTrabajador() == null
+				? Map.of()
+				: informe.getFichajesPorTrabajador();
+		List<String> bajas = informe.getBajas() == null ? List.of() : informe.getBajas();
+
+		// Activos: los trabajadores activos que devuelve el informe.
+		List<Employee> active = correctos.keySet().stream()
+				.sorted()
+				.map(id -> employeeOrPlaceholder(byId, id))
+				.toList();
+
+		// Dados de baja dentro del periodo.
+		List<Employee> deactivated = bajas.stream()
+				.sorted()
+				.map(id -> employeeOrPlaceholder(byId, id))
+				.toList();
+
+		// Con fichajes correctos: cada día correcto aporta una entrada y una salida.
+		List<AttendanceSummary> withCorrectEntries = correctos.entrySet().stream()
+				.filter(entry -> entry.getValue() != null && entry.getValue() > 0)
+				.sorted(Map.Entry.comparingByKey())
+				.map(entry -> {
+					Employee employee = employeeOrPlaceholder(byId, entry.getKey());
+					return new AttendanceSummary(entry.getKey(), employee.name(), employee.surname(),
+							entry.getValue(), entry.getValue());
+				})
+				.toList();
+
+		List<AttendanceHistory> clockHistory = historial.entrySet().stream()
+				.sorted(Map.Entry.comparingByKey())
+				.map(entry -> {
+					Employee employee = employeeOrPlaceholder(byId, entry.getKey());
+					List<AttendanceEntry> entries = entry.getValue().stream()
+							.sorted(Comparator.comparing(FichajeApiDTO::getTimestamp))
+							.map(f -> new AttendanceEntry(toClockType(f.getTipo()), f.getTimestamp()))
+							.toList();
+					return new AttendanceHistory(entry.getKey(), employee.name(), employee.surname(), entries);
+				})
+				.toList();
+
+		return new AttendanceReport(
+				informe.getFechaInicio() != null ? informe.getFechaInicio() : startDate,
+				informe.getFechaFin() != null ? informe.getFechaFin() : endDate,
+				active, deactivated, withCorrectEntries, clockHistory);
+	}
+
+	private static Employee employeeOrPlaceholder(Map<String, Employee> byId, String id) {
+		Employee employee = byId.get(id);
+		return employee != null ? employee : new Employee(id, id, "", "", id, List.of(), false);
+	}
+
+	private static String toClockType(String tipo) {
+		if ("SALIDA".equalsIgnoreCase(tipo)) {
+			return "Clock out";
+		}
+		if ("ENTRADA".equalsIgnoreCase(tipo)) {
+			return "Clock in";
+		}
+		return tipo == null ? "" : tipo;
 	}
 }
