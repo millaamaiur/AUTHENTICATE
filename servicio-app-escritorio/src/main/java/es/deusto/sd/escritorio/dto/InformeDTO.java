@@ -24,6 +24,9 @@ public class InformeDTO {
     @Schema(description = "Fecha de fin del periodo del informe, incluida", example = "2026-10-09")
     private LocalDate fechaFin;
 
+    @Schema(description = "Mapa que asocia el identificador de cada trabajador con sus fichajes del periodo, ordenados por fecha y hora, indicando si cada uno es ENTRADA o SALIDA")
+    private Map<String, List<FichajeDTO>> fichajesPorTrabajador;
+
     public InformeDTO(List<String> altas, List<String> bajas, Map<String, Integer> fichajesCorrectosPorTrabajador) {
         this.altas = altas;
         this.bajas = bajas;
@@ -37,6 +40,13 @@ public class InformeDTO {
         this.fechaFin = fechaFin;
         this.fechaInicio = fechaInicio;
         this.fichajesCorrectosPorTrabajador = fichajesCorrectosPorTrabajador;
+    }
+
+    public InformeDTO(List<String> altas, List<String> bajas, LocalDate fechaInicio, LocalDate fechaFin,
+            Map<String, Integer> fichajesCorrectosPorTrabajador,
+            Map<String, List<FichajeDTO>> fichajesPorTrabajador) {
+        this(altas, bajas, fechaInicio, fechaFin, fichajesCorrectosPorTrabajador);
+        this.fichajesPorTrabajador = fichajesPorTrabajador;
     }
 
     // Getters y Setters
@@ -80,4 +90,11 @@ public class InformeDTO {
         this.fechaFin = fechaFin;
     }
 
+    public Map<String, List<FichajeDTO>> getFichajesPorTrabajador() {
+        return fichajesPorTrabajador;
+    }
+
+    public void setFichajesPorTrabajador(Map<String, List<FichajeDTO>> fichajesPorTrabajador) {
+        this.fichajesPorTrabajador = fichajesPorTrabajador;
+    }
 }
