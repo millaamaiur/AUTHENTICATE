@@ -150,4 +150,18 @@ public class UsuariosService {
         }
         return false;
     }
+
+    public boolean vectorValido(String vector){
+        if(vector == null || vector.isBlank()){
+            return false
+        }
+        try {
+        for (String valor : vector.split(",")) {
+            Double.parseDouble(valor.trim());
+        }
+        return true;
+    } catch (NumberFormatException e) {
+        return false;
+    }
+    }
 }
