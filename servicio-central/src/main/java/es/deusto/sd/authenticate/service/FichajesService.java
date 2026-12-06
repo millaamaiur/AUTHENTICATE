@@ -1,16 +1,17 @@
 package es.deusto.sd.authenticate.service;
 
-import es.deusto.sd.authenticate.access.AccesoDatosCentral;
-import es.deusto.sd.authenticate.dto.FichajeDTO;
-import es.deusto.sd.authenticate.entity.Fichaje;
-import es.deusto.sd.authenticate.entity.Fichaje.TipoFichaje;
-import es.deusto.sd.authenticate.entity.Usuario;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+
+import es.deusto.sd.authenticate.access.AccesoDatosCentral;
+import es.deusto.sd.authenticate.dto.FichajeDTO;
+import es.deusto.sd.authenticate.entity.Fichaje;
+import es.deusto.sd.authenticate.entity.Fichaje.TipoFichaje;
+import es.deusto.sd.authenticate.entity.Usuario;
 
 @Service
 public class FichajesService {
@@ -63,7 +64,7 @@ public class FichajesService {
     /** Fichajes de todos los trabajadores entre dos fechas, incluidos los extremos. */
     public List<FichajeDTO> consultarFichajesEntre(LocalDate inicio, LocalDate fin) {
         return accesoDatos.obtenerFichajesEntre(inicio, fin).stream()
-                .map(f -> new FichajeDTO(f.getIdTrabajador(), f.getIdEdificio(), f.getIdPuerta(), f.getTimestamp()))
+                .map(f -> new FichajeDTO(f.getIdTrabajador(), f.getIdEdificio(), f.getIdPuerta(), f.getTimestamp(), f.getTipo()))
                 .toList();
     }
 }
