@@ -138,6 +138,7 @@ function editEmployee(employee) {
 	document.querySelector("#surname").value = employee.surname ?? "";
 	document.querySelector("#national-id").value = employee.nationalId ?? "";
 	document.querySelector("#authenticate-id").value = employee.authenticateId ?? "";
+	document.querySelector("#authenticate-id").readOnly = true;
 	document.querySelector("#biometric-vector").value = (employee.biometricVector ?? []).join(", ");
 	document.querySelector("#form-title").textContent = "Edit employee";
 	document.querySelector("#save-employee").textContent = "Save changes";
@@ -148,6 +149,7 @@ function editEmployee(employee) {
 function resetForm() {
 	employeeForm.reset();
 	document.querySelector("#employee-id").value = "";
+	document.querySelector("#authenticate-id").readOnly = false;
 	document.querySelector("#form-title").textContent = "Add an employee";
 	document.querySelector("#save-employee").textContent = "Create employee";
 	document.querySelector("#cancel-edit").classList.add("hidden");
