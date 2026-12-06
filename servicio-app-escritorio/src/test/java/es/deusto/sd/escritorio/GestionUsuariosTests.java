@@ -103,4 +103,17 @@ class GestionUsuariosTests {
                 "TRA006", 0, "TRA007", 0, "TRA008", 1),
                 informe.getFichajesCorrectosPorTrabajador());
     }
+
+    @Test
+    void informeIncluyeLasFechasDelPeriodoYRechazaFinAnteriorAInicio() {
+        InformesService informes = new InformesService(new AccesoCentralEnMemoria());
+        LocalDate inicio = LocalDate.of(2026, 10, 5);
+        LocalDate fin = LocalDate.of(2026, 10, 9);
+
+        var informe = informes.generarInforme(inicio, fin);
+        assertEquals(inicio, informe.getFechaInicio());
+        assertEquals(fin, informe.getFechaFin());
+
+        assertThrows(IllegalArgumentException.class, () -> informes.generarInforme(fin, inicio));
+    }
 }
