@@ -116,4 +116,22 @@ class GestionUsuariosTests {
 
         assertThrows(IllegalArgumentException.class, () -> informes.generarInforme(fin, inicio));
     }
+
+    @Test
+    void informeIncluyeElHistorialOrdenadoSoloDeTrabajadoresActivos() {
+        InformesService informes = new InformesService(new AccesoCentralEnMemoria());
+        var informe = informes.generarInforme(
+                LocalDate.of(2026, 10, 5), LocalDate.of(2026, 10, 9));
+
+        var historial = informe.getFichajesPorTrabajador();
+        assertFalse(historial.isEmpty());
+        assertFalse(historial.containsKey("TRA003"));
+        assertTrue(informe.getFichajesCorrectosPorTrabajador().keySet().containsAll(historial.keySet()));
+
+        for (var fichajes : historial.values()) {
+            for (int i = 1; i < fichajes.size(); i++) {
+                assertFalse(fichajes.get(i).getTimestamp().isBefore(fichajes.get(i - 1).getTimestamp()));
+            }
+        }
+    }
 }

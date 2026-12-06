@@ -62,6 +62,8 @@ public class InformesService {
         List<FichajeDTO> fichajes = accesoDatos.obtenerFichajesEntre(inicio, fin);
 
         Map<String, Map<LocalDate, List<FichajeDTO>>> fichajesPorDia = new HashMap<>();
+        // Historial completo de fichajes de cada trabajador activo.
+        Map<String, List<FichajeDTO>> fichajesPorTrabajador = new HashMap<>();
 
         // Agrupar los fichajes de usuarios activos por trabajador y día.
         for (FichajeDTO fichaje : fichajes) {
@@ -70,6 +72,10 @@ public class InformesService {
             if (!fichajesCorrectos.containsKey(idTrabajador)) {
                 continue;
             }
+
+            fichajesPorTrabajador
+                    .computeIfAbsent(idTrabajador, clave -> new ArrayList<>())
+                    .add(fichaje);
 
             LocalDate dia = fichaje.getTimestamp().toLocalDate();
 
@@ -109,6 +115,12 @@ public class InformesService {
             fichajesCorrectos.put(trabajador.getKey(), diasCorrectos);
         }
 
-        return new InformeDTO(altas, bajas, inicio, fin, fichajesCorrectos);
+        // Ordenar el historial de cada trabajador por fecha y hora.
+        for (List<FichajeDTO> historial : fichajesPorTrabajador.values()) {
+            historial.sort((primero, segundo) -> primero.getTimestamp()
+                    .compareTo(segundo.getTimestamp()));
         }
+
+        return new InformeDTO(altas, bajas, inicio, fin, fichajesCorrectos, fichajesPorTrabajador);
+    }
 }
