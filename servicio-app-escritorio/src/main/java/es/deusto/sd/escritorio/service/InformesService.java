@@ -10,8 +10,8 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 
 import es.deusto.sd.escritorio.access.AccesoCentral;
-import es.deusto.sd.escritorio.dto.InformeDTO;
 import es.deusto.sd.escritorio.dto.FichajeDTO;
+import es.deusto.sd.escritorio.dto.InformeDTO;
 import es.deusto.sd.escritorio.entity.Usuario;
 
 @Service
@@ -25,12 +25,14 @@ public class InformesService {
 
     public InformeDTO generarInforme(LocalDate inicio, LocalDate fin) {
 
+        if (fin.isBefore(inicio)) {
+            throw new IllegalArgumentException("La fecha de fin no puede ser anterior a la de inicio");
+        }
         List<String> altas = new ArrayList<>();
         List<String> bajas = new ArrayList<>();
         Map<String, Integer> fichajesCorrectos = new HashMap<>();
 
-        Map<String, Usuario> usuariosMap =
-                accesoDatos.obtenerUsuarios().orElse(new HashMap<>());
+        Map<String, Usuario> usuariosMap = accesoDatos.obtenerUsuarios().orElse(new HashMap<>());
 
         // Obtener altas y bajas dentro del intervalo, incluidos sus extremos.
         for (Usuario usuario : usuariosMap.values()) {
@@ -57,11 +59,9 @@ public class InformesService {
             }
         }
 
-        List<FichajeDTO> fichajes =
-                accesoDatos.obtenerFichajesEntre(inicio, fin);
+        List<FichajeDTO> fichajes = accesoDatos.obtenerFichajesEntre(inicio, fin);
 
-        Map<String, Map<LocalDate, List<FichajeDTO>>> fichajesPorDia =
-                new HashMap<>();
+        Map<String, Map<LocalDate, List<FichajeDTO>>> fichajesPorDia = new HashMap<>();
 
         // Agrupar los fichajes de usuarios activos por trabajador y día.
         for (FichajeDTO fichaje : fichajes) {
@@ -80,8 +80,7 @@ public class InformesService {
         }
 
         // Contar días con exactamente dos eventos y al menos ocho horas.
-        for (Map.Entry<String, Map<LocalDate, List<FichajeDTO>>> trabajador
-                : fichajesPorDia.entrySet()) {
+        for (Map.Entry<String, Map<LocalDate, List<FichajeDTO>>> trabajador : fichajesPorDia.entrySet()) {
 
             int diasCorrectos = 0;
 
@@ -110,6 +109,6 @@ public class InformesService {
             fichajesCorrectos.put(trabajador.getKey(), diasCorrectos);
         }
 
-        return new InformeDTO(altas, bajas, fichajesCorrectos);
-    }
+        return new InformeDTO(altas, bajas, inicio, fin, fichajesCorrectos);
+        }
 }
