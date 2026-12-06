@@ -23,6 +23,10 @@ public class UsuariosService {
 
     public boolean altaUsuario(UsuarioDTO usuario) {
 
+        if (!vectorValido(usuario.getVectorBiometrico())) {
+            throw new IllegalArgumentException("El vector biométrico debe ser una lista de números separados por comas");
+        }
+
         Optional<Usuario> usuarioExistente = accesoDatos.obtenerUsuario(usuario.getIdTrabajador());
 
         if (usuarioExistente.isPresent()) {
@@ -69,6 +73,9 @@ public class UsuariosService {
             String idTrabajador,
             UsuarioDTO datos) {
 
+        if (!vectorValido(datos.getVectorBiometrico())) {
+            throw new IllegalArgumentException("El vector biométrico debe ser una lista de números separados por comas");
+        }
         Optional<Usuario> usuarioExis = accesoDatos.obtenerUsuario(idTrabajador);
 
         if (usuarioExis.isPresent()) {
@@ -151,9 +158,9 @@ public class UsuariosService {
         return false;
     }
 
-    public boolean vectorValido(String vector){
+    private boolean vectorValido(String vector){
         if(vector == null || vector.isBlank()){
-            return false
+            return false;
         }
         try {
         for (String valor : vector.split(",")) {
