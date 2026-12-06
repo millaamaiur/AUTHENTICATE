@@ -19,6 +19,9 @@ public class FichajeDTO {
     @Schema(description = "Fecha y hora del fichaje en formato ISO 8601, sin zona horaria", example = "2026-10-28T08:30:00")
     private LocalDateTime timestamp;
 
+    @Schema(description = "Tipo de fichaje: ENTRADA o SALIDA", example = "ENTRADA")
+    private String tipo;
+
     public FichajeDTO() {
 
     }
@@ -28,6 +31,15 @@ public class FichajeDTO {
         this.idEdificio = idEdificio;
         this.idPuerta = idPuerta;
         this.timestamp = timestamp;
+    }
+
+    public FichajeDTO(String idTrabajador, String idEdificio, String idPuerta, LocalDateTime timestamp,
+            String tipo) {
+        this.idTrabajador = idTrabajador;
+        this.idEdificio = idEdificio;
+        this.idPuerta = idPuerta;
+        this.timestamp = timestamp;
+        this.tipo = tipo;
     }
 
     public String getIdTrabajador() {
@@ -60,5 +72,13 @@ public class FichajeDTO {
 
     public void setTimestamp(LocalDateTime timestamp) {
         this.timestamp = timestamp;
+    }
+
+    public String getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(String tipo) {
+        this.tipo = tipo;
     }
 }
