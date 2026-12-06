@@ -30,10 +30,10 @@ public class AuthenticateApiClient implements IAuthenticateApiClient {
 				});
 		return usuarios.stream().map(this::toEmployee).toList();
 	}
- 
-	public Employee getEmployee(String id){
+
+	private Employee getEmployee(String id) {
 		UsuarioApiDTO usuario = restClient.get()
-				.uri("usuarios/{id}", id)
+				.uri("/usuarios/{id}", id)
 				.retrieve()
 				.body(UsuarioApiDTO.class);
 		return toEmployee(usuario);
@@ -41,20 +41,22 @@ public class AuthenticateApiClient implements IAuthenticateApiClient {
 
 	@Override
 	public Employee createEmployee(Employee employee) {
-		return restClient.post()
-				.uri("/usuarios")
-				.body(employee)
-				.retrieve()
-				.body(Employee.class);
+		restClient.post() // paso 4: método POST
+				.uri("/usuarios") // a /usuarios
+				.body(toApiDto(employee)) // paso 3: cuerpo ya traducido
+				.retrieve() // enviar
+				.toBodilessEntity(); // paso 5: no espero cuerpo
+		return getEmployee(employee.authenticateId()); // pasos 6 y 7
 	}
 
 	@Override
 	public Employee updateEmployee(String id, Employee employee) {
-		return restClient.put()
+		restClient.put()
 				.uri("/usuarios/{id}", id)
-				.body(employee)
+				.body(toApiDto(employee))
 				.retrieve()
-				.body(Employee.class);
+				.toBodilessEntity();
+		return getEmployee(id);
 	}
 
 	@Override
@@ -67,10 +69,12 @@ public class AuthenticateApiClient implements IAuthenticateApiClient {
 
 	@Override
 	public Employee deactivateEmployee(String id) {
-		return restClient.put()
+		restClient.put()
 				.uri("/usuarios/{id}/baja", id)
 				.retrieve()
-				.body(Employee.class);
+				.toBodilessEntity();
+
+		return getEmployee(id);
 	}
 
 	@Override
@@ -94,19 +98,19 @@ public class AuthenticateApiClient implements IAuthenticateApiClient {
 	}
 
 	private UsuarioApiDTO toApiDto(Employee employee) {
-        String vectorTexto = employee.biometricVector() == null ? null
-                : employee.biometricVector().stream()
-                        .map(String::valueOf)
-                        .collect(Collectors.joining(","));
+		String vectorTexto = employee.biometricVector() == null ? null
+				: employee.biometricVector().stream()
+						.map(String::valueOf)
+						.collect(Collectors.joining(","));
 
-        return new UsuarioApiDTO(
-                employee.name(),
-                employee.surname(),
-                employee.nationalId(),
-                employee.authenticateId(),
-                vectorTexto,
-                null, null, null);
-    }
+		return new UsuarioApiDTO(
+				employee.name(),
+				employee.surname(),
+				employee.nationalId(),
+				employee.authenticateId(),
+				vectorTexto,
+				null, null, null);
+	}
 
 	private Employee toEmployee(UsuarioApiDTO dto) {
 		String texto = dto.getVectorBiometrico();
