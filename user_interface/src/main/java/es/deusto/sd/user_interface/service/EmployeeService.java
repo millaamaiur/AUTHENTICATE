@@ -2,11 +2,7 @@ package es.deusto.sd.user_interface.service;
 
 import es.deusto.sd.user_interface.entity.Employee;
 import es.deusto.sd.user_interface.external.IAuthenticateApiClient;
-import es.deusto.sd.user_interface.external.UsuarioApiDTO;
-
-import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
@@ -69,23 +65,5 @@ public class EmployeeService {
 
 	private static boolean isBlank(String value) {
 		return value == null || value.isBlank();
-	}
-
-	private Employee toEmployee(UsuarioApiDTO dto) {
-		String texto = dto.getVectorBiometrico();
-		List<Double> vector = (texto == null || texto.isBlank())
-				? List.of()
-				: Arrays.stream(texto.split(","))
-						.map(String::trim)
-						.map(Double::parseDouble)
-						.toList();
-		return new Employee(
-				dto.getIdTrabajador(), // id
-				dto.getNombre(), // name
-				dto.getApellidos(), // surname
-				dto.getDni(), // nationalId
-				dto.getIdTrabajador(), // authenticateId
-				vector,
-				Boolean.TRUE.equals(dto.getEstado())); // active
 	}
 }

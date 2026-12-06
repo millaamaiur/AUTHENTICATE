@@ -3,7 +3,10 @@ package es.deusto.sd.user_interface.external;
 import es.deusto.sd.user_interface.entity.AttendanceReport;
 import es.deusto.sd.user_interface.entity.Employee;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
@@ -20,11 +23,12 @@ public class AuthenticateApiClient implements IAuthenticateApiClient {
 
 	@Override
 	public List<Employee> getEmployees() {
-		return restClient.get()
+		List<UsuarioApiDTO> usuarios = restClient.get()
 				.uri("/usuarios")
 				.retrieve()
-				.body(new ParameterizedTypeReference<>() {
+				.body(new ParameterizedTypeReference<List<UsuarioApiDTO>>() {
 				});
+		return usuarios.stream().map(this::toEmployee).toList();
 	}
 
 	@Override
@@ -79,5 +83,38 @@ public class AuthenticateApiClient implements IAuthenticateApiClient {
 						.build())
 				.retrieve()
 				.body(AttendanceReport.class);
+	}
+
+	private UsuarioApiDTO toApiDto(Employee employee) {
+        String vectorTexto = employee.biometricVector() == null ? null
+                : employee.biometricVector().stream()
+                        .map(String::valueOf)
+                        .collect(Collectors.joining(","));
+
+        return new UsuarioApiDTO(
+                employee.name(),
+                employee.surname(),
+                employee.nationalId(),
+                employee.authenticateId(),
+                vectorTexto,
+                null, null, null);
+    }
+
+	private Employee toEmployee(UsuarioApiDTO dto) {
+		String texto = dto.getVectorBiometrico();
+		List<Double> vector = (texto == null || texto.isBlank())
+				? List.of()
+				: Arrays.stream(texto.split(","))
+						.map(String::trim)
+						.map(Double::parseDouble)
+						.toList();
+		return new Employee(
+				dto.getIdTrabajador(), // id
+				dto.getNombre(), // name
+				dto.getApellidos(), // surname
+				dto.getDni(), // nationalId
+				dto.getIdTrabajador(), // authenticateId
+				vector,
+				Boolean.TRUE.equals(dto.getEstado())); // active
 	}
 }
