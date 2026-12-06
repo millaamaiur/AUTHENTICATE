@@ -30,6 +30,14 @@ public class AuthenticateApiClient implements IAuthenticateApiClient {
 				});
 		return usuarios.stream().map(this::toEmployee).toList();
 	}
+ 
+	public Employee getEmployee(String id){
+		UsuarioApiDTO usuario = restClient.get()
+				.uri("usuarios/{id}", id)
+				.retrieve()
+				.body(UsuarioApiDTO.class);
+		return toEmployee(usuario);
+	}
 
 	@Override
 	public Employee createEmployee(Employee employee) {
