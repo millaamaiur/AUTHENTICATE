@@ -33,14 +33,14 @@ public class DatosPrueba implements CommandLineRunner {
         }
 
         // Usuarios: TRA001-TRA002, TRA005-TRA008 de alta; TRA003-TRA004 de baja
-        añadirUsuario("Ane", "Etxeberria Lasa", "11111111A", "TRA001", "VB-0001", "2026-09-01T09:00", null, true);
-        añadirUsuario("Jon", "Garmendia Arrieta", "22222222B", "TRA002", "VB-0002", "2026-10-06T09:00", null, true);
-        añadirUsuario("Miren", "Lasa Etxeberria", "33333333C", "TRA003", "VB-0003", "2026-03-01T09:00", "2026-10-08T12:00", false);
-        añadirUsuario("Iker", "Aranburu Lasa", "44444444D", "TRA004", "VB-0004", "2025-01-15T09:00", "2026-09-15T12:00", false);
-        añadirUsuario("Leire", "Otegi Mendizabal", "55555555E", "TRA005", "VB-0005", "2026-02-01T09:00", null, true);
-        añadirUsuario("Maialen", "Arriola Etxeberria", "66666666F", "TRA006", "VB-0006", "2026-01-10T09:00", null, true);
-        añadirUsuario("Unai", "Mendizabal Lasa", "77777777G", "TRA007", "VB-0007", "2026-10-09T10:00", null, true);
-        añadirUsuario("Nerea", "Zubia Aranburu", "88888888H", "TRA008", "VB-0008", "2026-04-01T09:00", null, true);
+        añadirUsuario("Ane", "Etxeberria Lasa", "11111111A", "TRA001", "0.15,-0.42,0.88,0.31,-0.09", "2026-09-01T09:00", null, true);
+        añadirUsuario("Jon", "Garmendia Arrieta", "22222222B", "TRA002", "0.22,-0.18,0.71,0.05,-0.33", "2026-10-06T09:00", null, true);
+        añadirUsuario("Miren", "Lasa Etxeberria", "33333333C", "TRA003", "-0.51,0.34,0.12,0.67,0.29", "2026-03-01T09:00", "2026-10-08T12:00", false);
+        añadirUsuario("Iker", "Aranburu Lasa", "44444444D", "TRA004", "0.48,0.09,-0.76,0.23,0.14", "2025-01-15T09:00", "2026-09-15T12:00", false);
+        añadirUsuario("Leire", "Otegi Mendizabal", "55555555E", "TRA005", "-0.12,0.57,0.41,-0.28,0.63", "2026-02-01T09:00", null, true);
+        añadirUsuario("Maialen", "Arriola Etxeberria", "66666666F", "TRA006", "0.36,-0.64,0.19,0.82,-0.07", "2026-01-10T09:00", null, true);
+        añadirUsuario("Unai", "Mendizabal Lasa", "77777777G", "TRA007", "0.71,0.26,-0.39,0.11,0.54", "2026-10-09T10:00", null, true);
+        añadirUsuario("Nerea", "Zubia Aranburu", "88888888H", "TRA008", "-0.27,0.45,0.60,-0.16,0.38", "2026-04-01T09:00", null, true);
 
         // Fichajes
         // TRA005 tiene 3 fichajes el 05/10: el informe no lo cuenta como día correcto
