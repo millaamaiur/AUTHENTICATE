@@ -31,6 +31,33 @@ class GestionUsuariosTests {
     }
 
     @Test
+    void altaRechazaVectorBiometricoInvalido() {
+        AccesoCentralEnMemoria acceso = new AccesoCentralEnMemoria();
+        UsuariosService usuarios = new UsuariosService(acceso);
+
+        for (String vector : new String[] { "VB-0001", "", "   ", null, "0.1,,0.2", "0.1;0.2" }) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> usuarios.altaUsuario(new UsuarioDTO("Ane", "Etxeberria", "00000000A", "TRA200", vector)));
+        }
+        assertTrue(acceso.obtenerUsuario("TRA200").isEmpty());
+    }
+
+    @Test
+    void modificarRechazaVectorBiometricoInvalidoYNoCambiaNada() {
+        AccesoCentralEnMemoria acceso = new AccesoCentralEnMemoria();
+        UsuariosService usuarios = new UsuariosService(acceso);
+        String vectorOriginal = acceso.obtenerUsuario("TRA001").orElseThrow().getVectorBiometrico();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> usuarios.modificarUsuario("TRA001",
+                        new UsuarioDTO("Ane", "Etxeberria Lasa", "11111111A", "TRA001", "VB-0001")));
+        assertEquals(vectorOriginal, acceso.obtenerUsuario("TRA001").orElseThrow().getVectorBiometrico());
+
+        assertTrue(usuarios.modificarUsuario("TRA001",
+                new UsuarioDTO("Ane", "Etxeberria Lasa", "11111111A", "TRA001", "0.5, -0.5")));
+    }
+
+    @Test
     void bajaConservaUsuarioFichajesYFechaOriginal() {
         AccesoCentralEnMemoria acceso = new AccesoCentralEnMemoria();
         UsuariosService usuarios = new UsuariosService(acceso);

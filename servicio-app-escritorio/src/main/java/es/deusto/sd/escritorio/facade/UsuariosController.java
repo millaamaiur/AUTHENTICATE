@@ -34,18 +34,19 @@ public class UsuariosController {
     @PostMapping
     @Operation(summary = "Dar de alta un usuario", description = "Registra un nuevo usuario con los datos proporcionados.", responses = {
             @ApiResponse(responseCode = "201", description = "Usuario creado correctamente"),
-            @ApiResponse(responseCode = "409", description = "Ya existe un usuario con ese idTrabajador")
+            @ApiResponse(responseCode = "409", description = "Ya existe un usuario con ese idTrabajador"),
+            @ApiResponse(responseCode = "400", description = "El vector biométrico no es válido")
     })
-    public ResponseEntity<Void> altaUsuario(
-            @RequestBody UsuarioDTO usuario) {
-
-        boolean resultado = usuariosService.altaUsuario(usuario);
-
-        if (resultado) {
-            return new ResponseEntity<>(HttpStatus.CREATED);
+    public ResponseEntity<Void> altaUsuario(@RequestBody UsuarioDTO usuario) {
+        try {
+            boolean resultado = usuariosService.altaUsuario(usuario);
+            if (resultado) {
+                return new ResponseEntity<>(HttpStatus.CREATED);
+            }
+            return new ResponseEntity<>(HttpStatus.CONFLICT);
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
-
-        return new ResponseEntity<>(HttpStatus.CONFLICT);
     }
 
     @PutMapping("/{idTrabajador}/baja")
@@ -68,19 +69,25 @@ public class UsuariosController {
     @PutMapping("/{idTrabajador}")
     @Operation(summary = "Modificar un usuario", description = "Actualiza los datos del usuario identificado por idTrabajador.", responses = {
             @ApiResponse(responseCode = "204", description = "Usuario modificado correctamente"),
-            @ApiResponse(responseCode = "404", description = "No existe ningún usuario con ese idTrabajador")
+            @ApiResponse(responseCode = "404", description = "No existe ningún usuario con ese idTrabajador"),
+            @ApiResponse(responseCode = "400", description = "El vector biométrico no es válido")
     })
     public ResponseEntity<Void> modificarUsuario(
             @Parameter(description = "Identificador del trabajador", example = "TRA001") @PathVariable("idTrabajador") String idTrabajador,
             @RequestBody UsuarioDTO datos) {
 
-        boolean resultado = usuariosService.modificarUsuario(idTrabajador, datos);
+        try {
+            boolean resultado = usuariosService.modificarUsuario(idTrabajador, datos);
 
-        if (resultado) {
-            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+            if (resultado) {
+                return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+            }
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
 
-        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
 
     @GetMapping("/{idTrabajador}")
