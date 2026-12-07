@@ -67,8 +67,11 @@ public class AuthenticateApiClient implements IAuthenticateApiClient {
 
 	@Override
 	public Employee activateEmployee(String id) {
-		// La API no ofrece reactivar un usuario dado de baja (pendiente de confirmar con el profesor).
-		throw new UnsupportedOperationException("Reactivating an employee is not supported by the Authenticate API.");
+		// No implementado: reactivar a un usuario dado de baja no es compatible con la ApiRest de la app
+		// de escritorio. Su alta (POST /usuarios) rechaza con 409 un idTrabajador que ya existe, aunque esté
+		// de baja, y no hay otra operación para reactivarlo.
+		throw new UnsupportedOperationException(
+				"Reactivating an employee is not compatible with the desktop app REST API.");
 	}
 
 	@Override
