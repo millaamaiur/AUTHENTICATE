@@ -36,23 +36,23 @@ public class EmployeeController {
 	}
 
 	@PutMapping("/{id}")
-	public Employee updateEmployee(@PathVariable String id, @RequestBody Employee employee) {
+	public Employee updateEmployee(@PathVariable("id") String id, @RequestBody Employee employee) {
 		return employeeService.updateEmployee(id, employee);
 	}
 
 	@PostMapping("/{id}/activate")
-	public Employee activateEmployee(@PathVariable String id) {
+	public Employee activateEmployee(@PathVariable("id") String id) {
 		return employeeService.activateEmployee(id);
 	}
 
 	@PostMapping("/{id}/deactivate")
-	public Employee deactivateEmployee(@PathVariable String id) {
+	public Employee deactivateEmployee(@PathVariable("id") String id) {
 		return employeeService.deactivateEmployee(id);
 	}
 
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void deleteEmployee(@PathVariable String id) {
+	public void deleteEmployee(@PathVariable("id") String id) {
 		employeeService.deleteEmployee(id);
 	}
 }
