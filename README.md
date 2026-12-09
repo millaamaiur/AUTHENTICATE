@@ -1,16 +1,17 @@
-# AUTHENTICATE — Prototipo 2 (AUTHENTICUS 2)
+# AUTHENTICATE — Prototipo 3 (AUTHENTICUS 3)
 
 Solución de fichaje laboral del Ayuntamiento de Donostia/San Sebastián, desarrollada para la asignatura **Diseño de Software** (Universidad de Deusto).
 
-Un trabajador pasa su tarjeta por una puerta. El servicio de autentificación comprueba su cara con el servicio de verificación facial y, si es correcta, registra el fichaje en el servicio central. El servicio central valida al usuario y guarda los datos en el servicio de almacenamiento. La aplicación de escritorio (back-office) gestiona los usuarios y genera los informes llamando al central.
+Un trabajador pasa su tarjeta por una puerta. El servicio de autentificación comprueba su cara con el servicio de verificación facial y, si es correcta, registra el fichaje en el servicio central. El servicio central valida al usuario y guarda los datos en el servicio de almacenamiento. La aplicación de escritorio (back-office) gestiona los usuarios y genera los informes llamando al central. Desde el prototipo 3, una interfaz web (`user_interface`) permite usar esa aplicación desde el navegador.
 
 ## Servicios
 
-El sistema son cinco servicios independientes, cada uno en su carpeta y con su propio Gradle Wrapper:
+El sistema son seis piezas independientes, cada una en su carpeta y con su propio Gradle Wrapper:
 
 | Carpeta | Puerto | Tecnología | Función |
 |---|---|---|---|
-| `servicio-app-escritorio/` | 8083 | Spring Boot | Back-office: lógica de alta, baja, modificación, consulta y eliminado de usuarios, e informes. Habla con el central por REST. La interfaz gráfica llega en el prototipo 3. |
+| `user_interface/` | 8084 | Spring Boot (interfaz web proporcionada) | Interfaz de usuario: gestión de trabajadores e informe de asistencia en el navegador. Habla con la aplicación de escritorio por REST. |
+| `servicio-app-escritorio/` | 8083 | Spring Boot | Back-office: lógica de alta, baja, modificación, consulta y eliminado de usuarios, e informes. Habla con el central por REST. |
 | `servicio-central/` | 8080 | Spring Boot | Valida y registra los fichajes y da acceso a los datos de usuarios y fichajes. Habla con el almacenamiento por REST. |
 | `servicio-almacenamiento/` | 8082 | Spring Boot + JPA + H2 | Persistencia de usuarios y fichajes. |
 | `servicio-autentificacion/` | 8081 | Spring Boot | Dispositivo de la puerta: recibe la tarjeta y registra el fichaje en el central. |
@@ -19,7 +20,8 @@ El sistema son cinco servicios independientes, cada uno en su carpeta y con su p
 ```text
 Puerta (Postman) → servicio-autentificacion (8081) ──REST──→ servicio-central (8080) ──REST──→ servicio-almacenamiento (8082) → H2
                           │                                        ↑
-                          └──sockets TCP──→ verificacion (9090)    └──REST── servicio-app-escritorio (8083) ← Postman / Swagger
+                          └──sockets TCP──→ verificacion (9090)    └──REST── servicio-app-escritorio (8083) ←REST── user_interface (8084) ← navegador
+                                                                                                              ↖ Postman / Swagger
 ```
 
 Cada servicio tiene su propio README con más detalle (autentificación y verificación facial).
@@ -55,12 +57,17 @@ cd servicio-autentificacion
 # 5. Aplicación de escritorio (puerto 8083), para gestionar usuarios y sacar informes
 cd servicio-app-escritorio
 .\gradlew.bat bootRun
+
+# 6. Interfaz de usuario (puerto 8084), para usar la aplicación de escritorio desde el navegador
+cd user_interface
+.\gradlew.bat bootRun
 ```
 
-Para gestionar usuarios y generar informes bastan los pasos 1, 2 y 5. Para fichar por la puerta hacen falta el 1, 2, 3 y 4.
+Para gestionar usuarios y generar informes bastan los pasos 1, 2 y 5 (y el 6 si se usa la interfaz web, en http://localhost:8084). Para fichar por la puerta hacen falta el 1, 2, 3 y 4.
 
 Cada servicio con API REST tiene Swagger UI:
 
+- Interfaz de usuario: http://localhost:8084 (página web, sin Swagger)
 - Aplicación de escritorio: http://localhost:8083/swagger-ui/index.html
 - Central: http://localhost:8080/swagger-ui/index.html
 - Almacenamiento: http://localhost:8082/swagger-ui/index.html
@@ -70,13 +77,15 @@ Cada servicio con API REST tiene Swagger UI:
 
 El almacenamiento guarda los datos en un fichero H2 (`./data/almacenamiento_db`), por lo que **se conservan al reiniciar**. La primera vez que arranca, con la base de datos vacía, carga 8 usuarios y sus fichajes (`config/DatosPrueba`).
 
-Para volver a los datos iniciales, detén el almacenamiento y borra la carpeta `data/`. Esa carpeta se crea en el directorio desde el que se arranca el servicio y está excluida de git.
+Los vectores biométricos de los datos de prueba son numéricos de cinco componentes (por ejemplo, TRA001: `0.15, -0.42, 0.88, 0.31, -0.09`, igual que `captura_rostro.json`).
+
+Para volver a los datos iniciales, detén el almacenamiento y borra la carpeta `data/`. **No arranques dos copias del almacenamiento a la vez**: la base H2 en fichero se bloquea («file is locked») y la segunda no carga los datos. Esa carpeta se crea en el directorio desde el que se arranca el servicio y está excluida de git.
 
 La consola H2 está habilitada en http://localhost:8082/h2-console (JDBC URL: `jdbc:h2:file:./data/almacenamiento_db`, usuario `sa`, sin contraseña).
 
 ## Aplicación de escritorio (back-office)
 
-Contiene la **lógica de la gestión de usuarios y de los informes**. De momento es un servicio REST que se prueba con Postman o Swagger; la interfaz gráfica se añadirá en el prototipo 3 y llamará a estos mismos endpoints. No guarda datos: todo lo pide y lo guarda en el servicio central por REST.
+Contiene la **lógica de la gestión de usuarios y de los informes**. Es un servicio REST que se prueba con Postman o Swagger y que usa la interfaz de usuario (apartado siguiente). No guarda datos: todo lo pide y lo guarda en el servicio central por REST.
 
 ```text
 Controlador (facade) → Servicio (service) → AccesoCentral (access) → REST → servicio-central
@@ -107,9 +116,11 @@ Ejemplo de alta (la fecha de alta y el estado los asigna la aplicación):
   "apellidos": "Etxeberria Lasa",
   "dni": "11111111A",
   "idTrabajador": "TRA001",
-  "vectorBiometrico": "VB-0001"
+  "vectorBiometrico": "0.15, -0.42, 0.88, 0.31, -0.09"
 }
 ```
+
+El alta y la modificación validan el vector biométrico (lista no vacía de números separados por comas) y responden `400` si no es válido.
 
 Diferencia entre **baja** y **eliminado**: la baja deja al usuario en el sistema con estado `false` y conserva sus fichajes; el eliminado borra sus datos y todos sus fichajes.
 
@@ -124,8 +135,28 @@ Las fechas, en formato `AAAA-MM-DD`, son obligatorias e incluyen ambos extremos.
 - `altas`: trabajadores dados de alta en el periodo.
 - `bajas`: trabajadores dados de baja en el periodo (los eliminados no aparecen).
 - `fichajesCorrectosPorTrabajador`: días correctos de cada trabajador activo. Un día es **correcto** si tiene exactamente dos fichajes y entre ambos pasan al menos ocho horas.
+- `fechaInicio` y `fechaFin`: el periodo del informe.
+- `fichajesPorTrabajador`: historial de fichajes (con su `tipo`, `ENTRADA` o `SALIDA`) de los trabajadores con fichajes correctos, ordenado por fecha. Lo usa la interfaz para mostrar el registro de entradas y salidas.
 
-Respuestas: `200`; `400` si alguna fecha tiene un formato incorrecto.
+Respuestas: `200`; `400` si alguna fecha tiene un formato incorrecto o si la de fin es anterior a la de inicio.
+
+## Interfaz de usuario (prototipo 3)
+
+Aplicación web proporcionada por el profesor (`user_interface/`, puerto 8084) con dos pestañas: **User management** (alta, edición, baja, eliminado de trabajadores) y **Attendance report** (informe entre dos fechas). No accede a nada más que a la aplicación de escritorio, cuya dirección se configura en `user_interface/src/main/resources/application.properties`:
+
+```properties
+server.port=8084
+authenticate.api.base-url=http://localhost:8083
+```
+
+La interfaz usa un modelo y unas rutas distintas de las de nuestra API (inglés, `/api/users`, `/api/reports/attendance`). Para no tocar sus pantallas se ha aplicado el **patrón Adaptador** en su capa `external`: `AuthenticateApiClient` implementa `IAuthenticateApiClient` y traduce entre el modelo de la interfaz (`Employee`, `AttendanceReport`) y los DTO de nuestra API (`UsuarioApiDTO`, `InformeApiDTO`, `FichajeApiDTO`). Como nuestra API no devuelve cuerpo en el alta ni en la modificación, el cliente vuelve a consultar al trabajador tras escribir.
+
+Los errores de la aplicación de escritorio llegan a la pantalla con un mensaje (`400` vector no válido, `404` no existe, `409` ya existe).
+
+### Lo que no está implementado
+
+- **Reactivar a un trabajador dado de baja (botón *Activate*).** Nuestra API no tiene esa operación y el alta (`POST /usuarios`) rechaza con `409` un identificador ya existente aunque esté de baja. El botón responde `501` con el mensaje «Reactivating an employee is not compatible with the desktop app REST API.» y el estado no cambia.
+- La pantalla muestra como activos a los trabajadores con actividad en el periodo del informe (no el censo completo) y los contadores de entradas y salidas coinciden (días correctos), porque nuestro informe se basa en altas, bajas y días correctos.
 
 ## Servicio central
 
@@ -165,7 +196,7 @@ El central no aplica las reglas de alta, baja o modificación: solo guarda, cons
 | Método | Ruta | Operación | Respuestas |
 |---|---|---|---|
 | `POST` | `/fichajes` | Registrar un evento de puerta. | `201`; `409` si se rechaza |
-| `GET` | `/fichajes?inicio=AAAA-MM-DD&fin=AAAA-MM-DD` | Fichajes de todos los trabajadores entre dos fechas (lo usa la aplicación de escritorio para los informes). | `200`; `400` |
+| `GET` | `/fichajes?inicio=AAAA-MM-DD&fin=AAAA-MM-DD` | Fichajes de todos los trabajadores entre dos fechas, cada uno con su `tipo` (lo usa la aplicación de escritorio para los informes). | `200`; `400` |
 
 ```json
 {
@@ -217,13 +248,16 @@ Para ese intervalo, el informe debe dar: altas `TRA002` y `TRA007`; bajas `TRA00
 
 ## Pruebas
 
-Tests del servicio central y de la aplicación de escritorio, que usan una versión en memoria del acceso a datos y no necesitan los otros servicios:
+Tests del servicio central, la aplicación de escritorio y la interfaz de usuario. Los dos primeros usan una versión en memoria del acceso a datos y la interfaz un cliente simulado, así que no necesitan los otros servicios:
 
 ```powershell
 cd servicio-central
 .\gradlew.bat test
 
 cd ..\servicio-app-escritorio
+.\gradlew.bat test
+
+cd ..\user_interface
 .\gradlew.bat test
 ```
 
@@ -234,6 +268,7 @@ Prueba manual recomendada, con almacenamiento, central y aplicación de escritor
 3. Darlo de baja y comprobar que sigue en `GET /usuarios` y que ya no puede fichar.
 4. Eliminarlo (`DELETE`) y comprobar que `GET /usuarios/{id}` da `404` y que sus fichajes han desaparecido.
 5. Registrar tres fichajes de un trabajador el mismo día: los tres dan `201` y ese día no cuenta como correcto en el informe.
+6. Abrir http://localhost:8084 y repetir desde la interfaz: listar, crear (también con un vector no válido), editar, desactivar, intentar activar (`501`), eliminar y generar el informe del 05/10 al 09/10 (y con las fechas al revés).
 
 ## Tecnologías
 
@@ -242,11 +277,3 @@ Java 21 · Spring Boot 4.1.2 · Gradle Wrapper · springdoc-openapi 2.3.0 · H2.
 ## Equipo
 
 Equipo 10 — Diseño de Software, Universidad de Deusto, campus de Donostia.
-
-| Servicio | Responsable |
-|---|---|
-| Servicio central | Amaiur Milla |
-| Aplicación de escritorio | Amaiur Milla |
-| Servicio de almacenamiento | Paul (rehecho por Amaiur Milla en el prototipo 2) |
-| Servicio de autentificación | Julen |
-| Servicio de verificación facial | Airam |
